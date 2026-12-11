@@ -1,3 +1,4 @@
+import { runDFA } from "./dfa";
 import type { Automaton } from "./automata";
 
 const evenOnes: Automaton = {
@@ -13,4 +14,6 @@ const evenOnes: Automaton = {
   ],
 };
 
-console.log(evenOnes);
+console.log("1010 ->", runDFA(evenOnes, "1010")); // expect true
+console.log("111 ->", runDFA(evenOnes, "111"));   // expect false
+console.log("(empty) ->", runDFA(evenOnes, ""));  // expect true
