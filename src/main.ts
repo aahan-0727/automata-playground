@@ -4,6 +4,7 @@ import { nfaToDfa } from "./subset";
 import { minimizeDFA } from "./minimize";
 import { isDeterministic } from "./analysis";
 import { examples } from "./examples";
+import { automatonToSvg } from "./draw";
 
 // Small helper: find an element by its id
 function el<T extends HTMLElement>(id: string): T {
@@ -15,12 +16,14 @@ const input = el<HTMLInputElement>("input");
 const result = el<HTMLSpanElement>("result");
 const title = el<HTMLParagraphElement>("title");
 const table = el<HTMLTableElement>("table");
+const diagram = el<HTMLDivElement>("diagram");
 
 // The machine currently shown, and its label
 let current: Automaton;
 let label = "";
 
 function render() {
+  diagram.innerHTML = automatonToSvg(current);
   title.textContent = `${label}: ${current.states.length} states`;
 
   const symbols = [...current.alphabet];

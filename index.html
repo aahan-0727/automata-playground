@@ -12,6 +12,11 @@
       #result { font-weight: bold; font-size: 1.2rem; }
       .ok { color: #1a8f3c; }
       .no { color: #c62828; }
+      #diagram svg { width: 100%; max-width: 600px; height: auto; border: 1px solid #ccc; border-radius: 8px; }
+      .edge { fill: none; stroke: #333; stroke-width: 1.5; }
+      .state circle { fill: #fff; stroke: #333; stroke-width: 1.5; }
+      .state .ring { fill: none; }
+      .name, .label { font-size: 13px; text-anchor: middle; dominant-baseline: central; fill: #222; }
     </style>
   </head>
   <body>
@@ -35,6 +40,7 @@
     </div>
 
     <p id="title"></p>
+    <div id="diagram"></div>
     <table id="table"></table>
 
     <script type="module" src="/src/main.ts"></script>
