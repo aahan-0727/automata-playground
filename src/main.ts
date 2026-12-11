@@ -1,0 +1,1 @@
+console.log("Automata Playground is alive!");
