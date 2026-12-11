@@ -62,8 +62,17 @@ function arrow(a: Point, b: Point, label: string, curved: boolean): string {
     `<text x="${mx}" y="${my}" class="label">${label}</text>`
   );
 }
+export interface DrawOptions {
+  active?: Set<State> | undefined; // states to light up
+  verdict?: "accept" | "reject" | undefined; // colour them at the end of a run
+}
 
-export function automatonToSvg(m: Automaton, width = 600, height = 400): string {
+export function automatonToSvg(
+  m: Automaton,
+  width = 600,
+  height = 400,
+  options: DrawOptions = {}
+): string {
   const pos = circleLayout(m.states, width, height);
   const at = (s: State): Point => {
     const p = pos.get(s);
@@ -96,8 +105,13 @@ export function automatonToSvg(m: Automaton, width = 600, height = 400): string 
     const ring = m.accepting.includes(s)
       ? `<circle cx="${p.x}" cy="${p.y}" r="${R - 5}" class="ring"/>`
       : "";
+    const classes = ["state"];
+    if (options.active?.has(s)) {
+      classes.push("active");
+      if (options.verdict) classes.push(options.verdict);
+    }
     nodes +=
-      `<g class="state"><circle cx="${p.x}" cy="${p.y}" r="${R}"/>${ring}` +
+      `<g class="${classes.join(" ")}"><circle cx="${p.x}" cy="${p.y}" r="${R}"/>${ring}` +
       `<text x="${p.x}" y="${p.y}" class="name">${s}</text></g>`;
   }
 

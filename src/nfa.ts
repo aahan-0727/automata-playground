@@ -20,8 +20,11 @@ export function epsilonClosure(nfa: Automaton, states: Set<State>): Set<State> {
   return closure;
 }
 
-export function runNFA(nfa: Automaton, input: string): boolean {
+// The set of states the machine is in before reading anything,
+// then after each symbol of the input
+export function traceNFA(nfa: Automaton, input: string): Set<State>[] {
   let current = epsilonClosure(nfa, new Set([nfa.start]));
+  const steps = [current];
 
   for (const symbol of input) {
     const next = new Set<State>();
@@ -31,7 +34,13 @@ export function runNFA(nfa: Automaton, input: string): boolean {
       }
     }
     current = epsilonClosure(nfa, next);
+    steps.push(current);
   }
+  return steps;
+}
 
-  return nfa.accepting.some((s) => current.has(s));
+export function runNFA(nfa: Automaton, input: string): boolean {
+  const steps = traceNFA(nfa, input);
+  const last = steps[steps.length - 1]!;
+  return nfa.accepting.some((s) => last.has(s));
 }

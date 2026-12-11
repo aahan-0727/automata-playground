@@ -1,5 +1,5 @@
 import type { Automaton } from "./automata";
-import { EPSILON, runNFA } from "./nfa";
+import { EPSILON, runNFA, traceNFA } from "./nfa";
 import { nfaToDfa } from "./subset";
 import { minimizeDFA } from "./minimize";
 import { isDeterministic } from "./analysis";
@@ -17,13 +17,49 @@ const result = el<HTMLSpanElement>("result");
 const title = el<HTMLParagraphElement>("title");
 const table = el<HTMLTableElement>("table");
 const diagram = el<HTMLDivElement>("diagram");
+const tape = el<HTMLDivElement>("tape");
 
 // The machine currently shown, and its label
 let current: Automaton;
 let label = "";
+let steps: Set<string>[] = [];
+let pos = 0;
+let runInput = "";
+
+// Forget any step-by-step run in progress
+function clearRun() {
+  steps = [];
+  pos = 0;
+  runInput = "";
+  tape.innerHTML = "";
+  diagram.innerHTML = automatonToSvg(current);
+}
+
+// Draw the current step of the run
+function showStep() {
+  const active = steps[pos]!;
+  const finished = pos === runInput.length;
+  const accepted = finished && current.accepting.some((s) => active.has(s));
+
+  diagram.innerHTML = automatonToSvg(current, 600, 400, {
+    active,
+    verdict: finished ? (accepted ? "accept" : "reject") : undefined,
+  });
+
+  tape.innerHTML = [...runInput]
+    .map((c, i) => `<span class="${i < pos ? "done" : ""}">${c}</span>`)
+    .join("");
+
+  if (finished) {
+    result.textContent = accepted ? "Accepted ✓" : "Rejected ✗";
+    result.className = accepted ? "ok" : "no";
+  } else {
+    result.textContent = "";
+  }
+}
 
 function render() {
-  diagram.innerHTML = automatonToSvg(current);
+  clearRun();
   title.textContent = `${label}: ${current.states.length} states`;
 
   const symbols = [...current.alphabet];
@@ -92,5 +128,20 @@ el("minimize").addEventListener("click", () => {
   label += " → minimized";
   render();
 });
+
+el("step").addEventListener("click", () => {
+  if (steps.length === 0 || pos >= runInput.length) {
+    // Start a fresh run: show the starting state(s) first
+    runInput = input.value;
+    steps = traceNFA(current, runInput);
+    pos = 0;
+  } else {
+    pos++;
+  }
+  showStep();
+});
+
+// Editing the string cancels the run in progress
+input.addEventListener("input", clearRun);
 
 loadExample();
