@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest"
+  "dev": "vite",
+  "build": "vite build",
+  "test": "vitest"
   },
   "repository": {
     "type": "git",
