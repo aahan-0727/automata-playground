@@ -4,7 +4,7 @@ import type { Automaton, State } from "./automata";
 export const EPSILON = "ε";
 
 // All states reachable from the given states using only ε-moves
-function epsilonClosure(nfa: Automaton, states: Set<State>): Set<State> {
+export function epsilonClosure(nfa: Automaton, states: Set<State>): Set<State> {
   const closure = new Set(states);
   const stack = [...states];
 
