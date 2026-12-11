@@ -1,19 +1,93 @@
-import { runDFA } from "./dfa";
 import type { Automaton } from "./automata";
+import { EPSILON, runNFA } from "./nfa";
+import { nfaToDfa } from "./subset";
+import { minimizeDFA } from "./minimize";
+import { isDeterministic } from "./analysis";
+import { examples } from "./examples";
 
-const evenOnes: Automaton = {
-  states: ["even", "odd"],
-  alphabet: ["0", "1"],
-  start: "even",
-  accepting: ["even"],
-  transitions: [
-    { from: "even", on: "0", to: "even" },
-    { from: "even", on: "1", to: "odd" },
-    { from: "odd", on: "0", to: "odd" },
-    { from: "odd", on: "1", to: "even" },
-  ],
-};
+// Small helper: find an element by its id
+function el<T extends HTMLElement>(id: string): T {
+  return document.getElementById(id) as T;
+}
 
-console.log("1010 ->", runDFA(evenOnes, "1010")); // expect true
-console.log("111 ->", runDFA(evenOnes, "111"));   // expect false
-console.log("(empty) ->", runDFA(evenOnes, ""));  // expect true
+const select = el<HTMLSelectElement>("example");
+const input = el<HTMLInputElement>("input");
+const result = el<HTMLSpanElement>("result");
+const title = el<HTMLParagraphElement>("title");
+const table = el<HTMLTableElement>("table");
+
+// The machine currently shown, and its label
+let current: Automaton;
+let label = "";
+
+function render() {
+  title.textContent = `${label}: ${current.states.length} states`;
+
+  const symbols = [...current.alphabet];
+  if (current.transitions.some((t) => t.on === EPSILON)) symbols.push(EPSILON);
+
+  const head =
+    "<tr><th>State</th>" + symbols.map((s) => `<th>${s}</th>`).join("") + "</tr>";
+
+  const rows = current.states
+    .map((state) => {
+      // → marks the start state, * marks accepting states
+      const marker =
+        (state === current.start ? "→ " : "") +
+        (current.accepting.includes(state) ? "* " : "");
+      const cells = symbols
+        .map((sym) => {
+          const targets = current.transitions
+            .filter((t) => t.from === state && t.on === sym)
+            .map((t) => t.to);
+          return `<td>${targets.length > 0 ? targets.join(", ") : "–"}</td>`;
+        })
+        .join("");
+      return `<tr><td>${marker}${state}</td>${cells}</tr>`;
+    })
+    .join("");
+
+  table.innerHTML = head + rows;
+  result.textContent = "";
+}
+
+function loadExample() {
+  const chosen = examples[Number(select.value)];
+  if (!chosen) return;
+  current = chosen.machine;
+  label = chosen.name;
+  render();
+}
+
+// Fill the dropdown
+examples.forEach((ex, i) => {
+  const option = document.createElement("option");
+  option.value = String(i);
+  option.textContent = ex.name;
+  select.appendChild(option);
+});
+
+select.addEventListener("change", loadExample);
+el("reset").addEventListener("click", loadExample);
+
+el("run").addEventListener("click", () => {
+  // runNFA also works on a DFA, because a DFA is just an NFA with no choices
+  const accepted = runNFA(current, input.value);
+  result.textContent = accepted ? "Accepted ✓" : "Rejected ✗";
+  result.className = accepted ? "ok" : "no";
+});
+
+el("convert").addEventListener("click", () => {
+  current = nfaToDfa(current);
+  label += " → DFA";
+  render();
+});
+
+el("minimize").addEventListener("click", () => {
+  const dfa = isDeterministic(current) ? current : nfaToDfa(current);
+  current = minimizeDFA(dfa);
+  label += " → minimized";
+  render();
+});
+
+loadExample();
