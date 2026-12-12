@@ -1,0 +1,12 @@
+{
+  "states": ["s0", "s1"],
+  "alphabet": ["a", "b"],
+  "start": "s0",
+  "accepting": ["s1"],
+  "transitions": [
+    { "from": "s0", "on": "a", "to": "s0" },
+    { "from": "s0", "on": "b", "to": "s1" },
+    { "from": "s1", "on": "a", "to": "s0" },
+    { "from": "s1", "on": "b", "to": "s1" }
+  ]
+}

@@ -6,6 +6,7 @@ import { isDeterministic } from "./analysis";
 import { examples } from "./examples";
 import { automatonToSvg } from "./draw";
 import { escapeHtml as esc } from "./html";
+import { parseAutomaton, toJson } from "./serialize";
 import {
   addState,
   addTransition,
@@ -301,6 +302,35 @@ el("minimize").addEventListener("click", () => {
   current = minimizeDFA(dfa);
   label += " → minimized";
   render();
+});
+
+el("download").addEventListener("click", () => {
+  if (!ok()) return;
+  const blob = new Blob([toJson(current)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "automaton.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+el<HTMLInputElement>("load").addEventListener("change", async (e) => {
+  const fileInput = e.target as HTMLInputElement;
+  const file = fileInput.files?.[0];
+  if (!file) return;
+
+  const parsed = parseAutomaton(await file.text());
+  const message = el("loadmsg");
+  if (parsed.ok) {
+    current = parsed.machine;
+    label = file.name;
+    message.textContent = "";
+    render();
+  } else {
+    message.innerHTML = parsed.errors.map((err) => esc(err)).join("<br>");
+  }
+  fileInput.value = ""; // so choosing the same file again still triggers
 });
 
 loadExample();

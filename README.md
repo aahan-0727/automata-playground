@@ -19,6 +19,7 @@ git clone https://github.com/aahan-0727/automata-playground.git
 cd automata-playground
 npm install
 npm run dev
+Sample machines to load into the app are in the `examples/` folder.
 ```
 
 Then open the link Vite prints (usually http://localhost:5173/).
