@@ -49,7 +49,7 @@ npm test
 - [x] Draw automata as diagrams (circles and arrows)
 - [x] Step-by-step highlighting while a string is read
 - [ ] Show each step of NFA to DFA conversion and minimization
-- [ ] Save and load automata as JSON
+- [x] Save and load automata as JSON
 - [x] Build your own automaton in the editor
 - [ ] Regex conversion, PDAs, Turing machines
 
