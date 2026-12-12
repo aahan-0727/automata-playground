@@ -7,6 +7,7 @@ import { examples } from "./examples";
 import { automatonToSvg } from "./draw";
 import { escapeHtml as esc } from "./html";
 import { parseAutomaton, toJson } from "./serialize";
+import "./style.css";
 import {
   addState,
   addTransition,

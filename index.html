@@ -4,40 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Automata Playground</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-      .row { margin: 0.75rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-      table { border-collapse: collapse; margin-top: 0.5rem; }
-      th, td { border: 1px solid #888; padding: 0.4rem 0.8rem; text-align: center; }
-      #result { font-weight: bold; font-size: 1.2rem; }
-      .ok { color: #1a8f3c; }
-      .no { color: #c62828; }
-      #diagram svg { width: 100%; max-width: 600px; height: auto; border: 1px solid #ccc; border-radius: 8px; }
-      .edge { fill: none; stroke: #333; stroke-width: 1.5; }
-      .state circle { fill: #fff; stroke: #333; stroke-width: 1.5; }
-      .state .ring { fill: none; }
-      .name, .label { font-size: 13px; text-anchor: middle; dominant-baseline: central; fill: #222; }
-      .tape { display: flex; gap: 4px; margin: 0.5rem 0; }
-      .tape span { width: 1.8rem; text-align: center; border: 1px solid #888; padding: 0.2rem 0; font-family: monospace; }
-      .tape span.done { background: #ffe9a8; }
-      .state.active circle { fill: #ffe9a8; stroke: #e69500; stroke-width: 3; }
-      .state.active.accept circle { fill: #c8f0d2; stroke: #1a8f3c; }
-      .state.active.reject circle { fill: #f8d0d0; stroke: #c62828; }
-      .state.active .ring { fill: none; }
-      h2 { margin-top: 2rem; }
-      .problems { color: #c62828; }
-      #editor ul { padding-left: 1.2rem; }
-      #explain { border: 1px solid #ccc; border-radius: 8px; padding: 0 1rem 1rem; margin-top: 1.5rem; }
-      #explain h2 { margin-top: 1rem; }
-      #explain-details { padding-left: 1.2rem; }
-      .pairs td { min-width: 1.8rem; height: 1.8rem; }
-      .pairs td.marked { background: #f8d0d0; }
-      .pairs td.fresh { background: #ffcf70; font-weight: bold; }
-    </style>
   </head>
   <body>
     <h1>Automata Playground</h1>
-
+    <p class="tagline">Draw, run, convert and minimize finite automata, right in your browser.</p>
     <div class="row">
       <label for="example">Machine:</label>
       <select id="example"></select>
@@ -47,7 +17,7 @@
 
     <div class="row">
       <input id="input" placeholder="Type a string, e.g. 1010" />
-      <button id="run">Run</button>
+      <button id="run" class="primary">Run</button>
       <button id="step">Step</button>
       <span id="result"></span>
     </div>
@@ -88,6 +58,10 @@
     </div>
     <p id="loadmsg" class="problems"></p>
 
+    <footer>
+      <a href="https://github.com/aahan-0727/automata-playground">Source on GitHub</a>
+      · Built with Claude (Anthropic) as an AI pair-programmer.
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
