@@ -3,6 +3,7 @@ import type { Automaton } from "./automata";
 import { runNFA, EPSILON } from "./nfa";
 import { runDFA } from "./dfa";
 import { nfaToDfa } from "./subset";
+import { allStrings } from "./test-helpers";
 
 const endsWith01: Automaton = {
   states: ["q0", "q1", "q2"],
@@ -27,17 +28,6 @@ const epsilonA: Automaton = {
     { from: "s1", on: "a", to: "s2" },
   ],
 };
-
-// Every string over the alphabet up to a given length
-function allStrings(alphabet: string[], maxLen: number): string[] {
-  let result = [""];
-  let layer = [""];
-  for (let i = 0; i < maxLen; i++) {
-    layer = layer.flatMap((s) => alphabet.map((c) => s + c));
-    result = result.concat(layer);
-  }
-  return result;
-}
 
 describe("nfaToDfa", () => {
   it("matches the NFA on every string up to length 6 (ends with 01)", () => {

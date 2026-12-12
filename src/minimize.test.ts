@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { Automaton } from "./automata";
 import { runDFA } from "./dfa";
 import { minimizeDFA } from "./minimize";
+import { allStrings } from "./test-helpers";
 
 // "Even number of 1s", but with 4 states where 2 are enough
 const bloatedEvenOnes: Automaton = {
@@ -33,16 +34,6 @@ const onlyA: Automaton = {
     { from: "d", on: "a", to: "d" },
   ],
 };
-
-function allStrings(alphabet: string[], maxLen: number): string[] {
-  let result = [""];
-  let layer = [""];
-  for (let i = 0; i < maxLen; i++) {
-    layer = layer.flatMap((s) => alphabet.map((c) => s + c));
-    result = result.concat(layer);
-  }
-  return result;
-}
 
 describe("minimizeDFA", () => {
   it("merges equivalent states (4 -> 2)", () => {
