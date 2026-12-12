@@ -27,6 +27,12 @@
       h2 { margin-top: 2rem; }
       .problems { color: #c62828; }
       #editor ul { padding-left: 1.2rem; }
+      #explain { border: 1px solid #ccc; border-radius: 8px; padding: 0 1rem 1rem; margin-top: 1.5rem; }
+      #explain h2 { margin-top: 1rem; }
+      #explain-details { padding-left: 1.2rem; }
+      .pairs td { min-width: 1.8rem; height: 1.8rem; }
+      .pairs td.marked { background: #f8d0d0; }
+      .pairs td.fresh { background: #ffcf70; font-weight: bold; }
     </style>
   </head>
   <body>
@@ -51,11 +57,27 @@
     <div class="row">
       <button id="convert">Convert to DFA</button>
       <button id="minimize">Minimize</button>
+      <button id="explain-convert">Explain conversion</button>
+      <button id="explain-minimize">Explain minimization</button>
     </div>
 
     <p id="title"></p>
     <div id="diagram"></div>
     <table id="table"></table>
+
+    <section id="explain" hidden>
+      <h2 id="explain-title"></h2>
+      <div class="row">
+        <button id="explain-prev">← Previous</button>
+        <span id="explain-count"></span>
+        <button id="explain-next">Next →</button>
+        <button id="explain-close">Close</button>
+      </div>
+      <p id="explain-text"></p>
+      <ul id="explain-details"></ul>
+      <div id="explain-visual"></div>
+    </section>
+
     <h2>Edit this machine</h2>
     <p id="problems" class="problems"></p>
     <div id="editor"></div>

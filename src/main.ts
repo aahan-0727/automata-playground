@@ -1,7 +1,7 @@
-import type { Automaton } from "./automata";
+import type { Automaton, State } from "./automata";
 import { EPSILON, runNFA, traceNFA } from "./nfa";
-import { nfaToDfa } from "./subset";
-import { minimizeDFA } from "./minimize";
+import { nfaToDfa, nfaToDfaTraced } from "./subset";
+import { DEAD, minimizeDFA, minimizeDFATraced } from "./minimize";
 import { isDeterministic } from "./analysis";
 import { examples } from "./examples";
 import { automatonToSvg } from "./draw";
@@ -34,6 +34,14 @@ const diagram = el<HTMLDivElement>("diagram");
 const tape = el<HTMLDivElement>("tape");
 const problems = el<HTMLParagraphElement>("problems");
 const editor = el<HTMLDivElement>("editor");
+const explainPanel = el<HTMLElement>("explain");
+const explainTitle = el<HTMLElement>("explain-title");
+const explainCountEl = el<HTMLElement>("explain-count");
+const explainText = el<HTMLElement>("explain-text");
+const explainDetails = el<HTMLElement>("explain-details");
+const explainVisual = el<HTMLElement>("explain-visual");
+const explainPrev = el<HTMLButtonElement>("explain-prev");
+const explainNext = el<HTMLButtonElement>("explain-next");
 
 // The machine currently shown, and its label
 let current: Automaton = emptyAutomaton();
@@ -163,7 +171,77 @@ function renderEditor() {
     <ul>${transitionRows}</ul>`;
 }
 
+// ----- Step-by-step explanations -----
+let explainIndex = 0;
+let explainCount = 0;
+let explainShow: ((i: number) => void) | null = null;
+
+function drawExplain() {
+  explainCountEl.textContent = `Step ${explainIndex + 1} of ${explainCount}`;
+  explainPrev.disabled = explainIndex === 0;
+  explainNext.disabled = explainIndex === explainCount - 1;
+  explainShow?.(explainIndex);
+}
+
+function openExplain(heading: string, count: number, show: (i: number) => void) {
+  explainTitle.textContent = heading;
+  explainCount = count;
+  explainIndex = 0;
+  explainShow = show;
+  explainPanel.hidden = false;
+  drawExplain();
+  explainPanel.scrollIntoView({ behavior: "smooth" });
+}
+
+function setExplainText(text: string, details: string[]) {
+  explainText.textContent = text;
+  explainDetails.innerHTML = details.map((d) => `<li>${esc(d)}</li>`).join("");
+}
+
+const pairKey = (p: State, q: State) => JSON.stringify([p, q].sort());
+const stateLabel = (s: State) => esc(s === DEAD ? "dead" : s);
+
+// The triangle table from the table-filling method
+function pairsTable(
+  states: State[],
+  marked: [State, State][],
+  fresh: [State, State][]
+): string {
+  const markedKeys = new Set(marked.map(([p, q]) => pairKey(p, q)));
+  const freshKeys = new Set(fresh.map(([p, q]) => pairKey(p, q)));
+
+  const head =
+    "<tr><th></th>" +
+    states
+      .slice(0, -1)
+      .map((s) => `<th>${stateLabel(s)}</th>`)
+      .join("") +
+    "</tr>";
+
+  const rows = states
+    .slice(1)
+    .map((row, i) => {
+      const cells = states
+        .slice(0, i + 1)
+        .map((col) => {
+          const k = pairKey(row, col);
+          const cls = freshKeys.has(k) ? "fresh" : markedKeys.has(k) ? "marked" : "";
+          return `<td class="${cls}">${markedKeys.has(k) ? "✗" : ""}</td>`;
+        })
+        .join("");
+      return `<tr><th>${stateLabel(row)}</th>${cells}</tr>`;
+    })
+    .join("");
+
+  return (
+    `<p><small>✗ = the two states can be told apart (orange = just marked). ` +
+    `A pair that stays empty is equivalent.</small></p>` +
+    `<table class="pairs">${head}${rows}</table>`
+  );
+}
+
 function render() {
+  explainPanel.hidden = true;
   renderTable();
   renderEditor();
   problems.innerHTML = validate(current)
@@ -331,6 +409,46 @@ el<HTMLInputElement>("load").addEventListener("change", async (e) => {
     message.innerHTML = parsed.errors.map((err) => esc(err)).join("<br>");
   }
   fileInput.value = ""; // so choosing the same file again still triggers
+});
+
+el("explain-convert").addEventListener("click", () => {
+  if (!ok()) return;
+  const { steps } = nfaToDfaTraced(current);
+  openExplain("How the NFA becomes a DFA", steps.length, (i) => {
+    const step = steps[i]!;
+    setExplainText(step.text, []);
+    explainVisual.innerHTML = automatonToSvg(step.partial);
+  });
+});
+
+el("explain-minimize").addEventListener("click", () => {
+  if (!ok()) return;
+  const alreadyDfa = isDeterministic(current);
+  const trace = minimizeDFATraced(alreadyDfa ? current : nfaToDfa(current));
+  const heading = alreadyDfa
+    ? "How minimization works"
+    : "How minimization works (on the converted DFA)";
+  openExplain(heading, trace.steps.length, (i) => {
+    const step = trace.steps[i]!;
+    setExplainText(step.text, step.details);
+    explainVisual.innerHTML = pairsTable(trace.tableStates, step.marked, step.fresh);
+  });
+});
+
+explainPrev.addEventListener("click", () => {
+  if (explainIndex > 0) {
+    explainIndex--;
+    drawExplain();
+  }
+});
+explainNext.addEventListener("click", () => {
+  if (explainIndex < explainCount - 1) {
+    explainIndex++;
+    drawExplain();
+  }
+});
+el("explain-close").addEventListener("click", () => {
+  explainPanel.hidden = true;
 });
 
 loadExample();
