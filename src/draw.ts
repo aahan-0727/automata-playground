@@ -1,5 +1,6 @@
 import type { Automaton, State } from "./automata";
 import { circleLayout, type Point } from "./layout";
+import { escapeHtml as esc } from "./html";
 
 const R = 26; // radius of a state circle
 
@@ -91,7 +92,7 @@ export function automatonToSvg(
 
   let edges = "";
   for (const { from, to, symbols } of grouped.values()) {
-    const label = symbols.join(", ");
+    const label = esc(symbols.join(", "));
     edges +=
       from === to
         ? loop(at(from), label, width / 2, height / 2)
@@ -112,12 +113,15 @@ export function automatonToSvg(
     }
     nodes +=
       `<g class="${classes.join(" ")}"><circle cx="${p.x}" cy="${p.y}" r="${R}"/>${ring}` +
-      `<text x="${p.x}" y="${p.y}" class="name">${s}</text></g>`;
+      `<text x="${p.x}" y="${p.y}" class="name">${esc(s)}</text></g>`;
   }
 
   // A short arrow pointing at the start state
-  const sp = at(m.start);
-  const startArrow = `<path d="M ${sp.x - R - 40} ${sp.y} L ${sp.x - R} ${sp.y}" class="edge" marker-end="url(#arrow)"/>`;
+    let startArrow = "";
+  if (pos.has(m.start)) {
+    const sp = at(m.start);
+    startArrow = `<path d="M ${sp.x - R - 40} ${sp.y} L ${sp.x - R} ${sp.y}" class="edge" marker-end="url(#arrow)"/>`;
+  }
 
   return (
     `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Automaton diagram">` +

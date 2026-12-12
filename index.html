@@ -24,6 +24,9 @@
       .state.active.accept circle { fill: #c8f0d2; stroke: #1a8f3c; }
       .state.active.reject circle { fill: #f8d0d0; stroke: #c62828; }
       .state.active .ring { fill: none; }
+      h2 { margin-top: 2rem; }
+      .problems { color: #c62828; }
+      #editor ul { padding-left: 1.2rem; }
     </style>
   </head>
   <body>
@@ -33,6 +36,7 @@
       <label for="example">Machine:</label>
       <select id="example"></select>
       <button id="reset">Reset</button>
+      <button id="new">New empty machine</button>
     </div>
 
     <div class="row">
@@ -52,6 +56,9 @@
     <p id="title"></p>
     <div id="diagram"></div>
     <table id="table"></table>
+    <h2>Edit this machine</h2>
+    <p id="problems" class="problems"></p>
+    <div id="editor"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

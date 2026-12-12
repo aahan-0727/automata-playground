@@ -11,4 +11,15 @@ describe("automatonToSvg", () => {
       }
     }
   });
+  it("escapes special characters in state names", () => {
+    const svg = automatonToSvg({
+      states: ["<b>"],
+      alphabet: ["a"],
+      start: "<b>",
+      accepting: [],
+      transitions: [],
+    });
+    expect(svg).not.toContain("<b>");
+    expect(svg).toContain("&lt;b&gt;");
+  });
 });
