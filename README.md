@@ -4,6 +4,8 @@ A browser-based playground for finite automata. Simulate DFAs and NFAs, convert 
 
 **Live demo:** https://aahan-0727.github.io/automata-playground/
 
+![Automata Playground showing a diagram of an NFA](docs/image.png)
+
 ## Features
 
 - Run input strings on DFAs and NFAs, including ε-transitions
